@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.2.18
+
+- Credential handling follows a default-first, non-interrupting flow: omitted credentials reuse configured local defaults, password-only target overrides inherit the configured default username for that purpose (`bmc` or `os`), and the local browser configuration page is opened only when explicitly requested.
+- Added `openubmc-environment-setup/scripts/save_credentials.py` to save default BMC/OS credentials, per-target overrides (with default-user inheritance), and optional BMC-to-OS device associations via private stdin JSON without exposing secrets in CLI arguments or logs.
+- Updated Runtime credential-error guidance and Setup/exposure runbooks to keep verified credential remembering and BMC/OS association seamless across turns.
+
 ## 2.2.17
 
 - `observe` retains `lsclass`, `lsmc` and `lsobj` MDB discovery output up to 16 KiB and 512 lines across both projection passes, recording byte/line counts and `projection_complete` metadata without cutting identifiers mid-token.

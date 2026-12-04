@@ -91,28 +91,26 @@ An exact IP override selects a complete record; authentication failure never fal
 
 ### Change or check an account
 
-If the user has already supplied an account for the authorized target and purpose,
-follow [Credentials supplied for an authorized task](references/credential-exposure-response.md#credentials-supplied-for-an-authorized-task)
-and continue directly. A missing saved record does not require repeated entry or
-rotation. Use the page below when the required input is missing, the user chooses
-it, or private local handling of the supplied account is unavailable.
+Follow default-first, non-interrupting local credential resolution:
 
-Open the focused page for an explicit account change, a Runtime-resolved missing required account,
-or a confirmed authentication rejection for the selected target/account that needs replacement.
-Explain the specific reason and start the page yourself. Reuse working accounts without a page.
-Diagnose source conflicts first; TLS, host identity, timeouts, permissions and business errors
-stay with the task owner and are not evidence of a missing password. Conan remote/profile and
-dependency failures stay with Build; only a confirmed account update uses this private entry.
+- **No credentials given**: Reuse the target's saved record or the configured local default BMC/OS account (`defaults`) directly.
+- **Password only**: If the user supplies only a password (without a username) for a target and purpose, inherit the configured local default username for that purpose (BMC default user or OS default user) and pair it with the supplied password.
+- **Username and password given**: Follow [Credentials supplied for an authorized task](references/credential-exposure-response.md#credentials-supplied-for-an-authorized-task) and continue directly without asking the user to re-enter values in a web page.
 
-When a task has a target IP and the user wants its account remembered after a successful connection,
-start the targets page with `--focus-target <IP> --purpose bmc|os --transport ssh|redfish --wait-for-save`.
-Show the page URL and direct the user to **连接并记住这台设备**. The user enters the username and password
-there and starts a connection check using the task's transport policy. Only a successful connection creates an active
-IP-specific credential; a rejected check or concurrent configuration edit leaves the active account
-unchanged. The completion event is secret-free and subsequent Runtime requests use the newly active
-revision. A verified SSH scope does not verify Redfish, and a BMC account does not authorize OS access.
-Keep credential values in private local input; tool arguments and command text contain only
-non-secret references.
+Do **not** proactively launch the browser configuration page on missing or rejected credentials; it interrupts the conversation. Instead, save user-supplied defaults or target overrides locally via private stdin JSON (`save_credentials.py --from-stdin`) so secrets never appear in command arguments, logs, or output:
+
+```bash
+python3 -I -B <plugin-root>/skills/openubmc-environment-setup/scripts/save_credentials.py --scope defaults --from-stdin
+python3 -I -B <plugin-root>/skills/openubmc-environment-setup/scripts/save_credentials.py --scope target --target <IP> --purpose bmc --from-stdin [--os-ip <OS-IP> --confirm-same-device]
+```
+
+For `--scope target`, omitting `user` in the stdin JSON automatically inherits the configured local default username for that `purpose` (`bmc` or `os`) and returns `inherited_default_user: true`. Verified Runtime connections also remember authenticated IP/purpose/transport accounts automatically (`VerifiedCredentialMemory`) so subsequent turns connect to both the BMC and its associated OS without prompting again. Diagnose source conflicts first; TLS, host identity, timeouts, permissions and business errors stay with the task owner and are not evidence of a missing password. Conan remote/profile and dependency failures stay with Build.
+
+Open the local configuration page **only when the user explicitly requests the browser UI** (or explicitly asks to manage KB/Conan/target accounts in the web page):
+
+```bash
+python3 -I -B <plugin-root>/scripts/pluginctl.py configure --kind targets --wait-for-save
+```
 
 If a credential may already have appeared in a persisted task, treat it as exposed and follow
 [Credential exposure response](references/credential-exposure-response.md). Identify affected
@@ -121,22 +119,14 @@ to paste the old value into chat or a command. This response does not block auth
 described above. Rotation stays an explicit operator action at the account authority, followed
 by local revision activation and capability verification.
 
-```bash
-python3 -I -B <plugin-root>/scripts/pluginctl.py configure --kind targets --wait-for-save
-```
-
-Use `--kind kb` or `--kind conan` for those accounts. Add `--focus-target <target IP>` to
-open that device's settings without authorizing a connection. The launcher attempts to open the
-browser and prints a session URL first. Always present that exact URL as a clickable configuration
-link in the conversation, even when browser launch was attempted. Do not claim a browser opened
-without evidence. Preserve the URL's fragment. Keep the process alive and retain its execution
-session while the user edits; wait in bounded intervals of at most 60 seconds, continuing unrelated
-work if available. Do not finish the task by asking the user to report that configuration is done.
+Use `--kind kb` or `--kind conan` for those accounts when the web page is requested. Add `--focus-target <target IP>` to
+open that device's settings without authorizing a connection. When the user requests the page, the launcher prints a session URL first; present that exact URL as a clickable configuration
+link in the conversation and preserve its fragment. Keep the process alive while the user edits; wait in bounded intervals of at most 60 seconds, continuing unrelated
+work if available.
 
 The page uses one BMC account for SSH and Redfish. Default OS credentials are optional; a device
 can associate an OS IP and override either account. Existing independent protocol records remain
-in advanced account management until explicitly unified. Secrets stay in the local browser and
-Runtime. Ask only for missing target context, never passwords or application secrets in chat.
+in advanced account management until explicitly unified.
 
 **保存** saves and activates a private revision for subsequent requests; in-flight requests retain
 their snapshot. With an already authorized connection check, append
@@ -150,8 +140,7 @@ Saving another category does not complete the request. Closing or expiration bef
 `configuration_cancelled`. On a saved event, inspect local readiness and any check failures, then
 continue the already authorized task at its next Runtime request boundary without asking “配置好了
 吗”. Preserve the Run and mutation identities when resuming; a saved event never authorizes a new
-write or proves remote authentication. For missing fields or rejected authentication, reopen the
-matching page and explain the remaining reason. Cancellation is not completion; do not reopen
+write or proves remote authentication. Cancellation is not completion; do not reopen
 automatically after the user closes it. Omit `--wait-for-save` for a general settings session.
 
 For an OS task associated with a known BMC, call

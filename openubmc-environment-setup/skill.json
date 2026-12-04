@@ -1,7 +1,7 @@
 {
   "manifestVersion": 1,
   "name": "openubmc-environment-setup",
-  "version": "2.6.2",
+  "version": "2.6.3",
   "description": "处理明确的 openUBMC 插件安装、配置请求，或已确认且阻塞当前任务的本地配置与启动故障。",
   "author": "OpenUBMC Team",
   "license": "MulanPSL-2.0",
@@ -29,11 +29,13 @@
     "scripts/config_page.py",
     "scripts/config_checks.py",
     "scripts/associate_device.py",
+    "scripts/save_credentials.py",
     "assets/config-page/index.html",
     "assets/config-page/page.css",
     "assets/config-page/page.js",
     "tests/test_config_page.py",
-    "tests/test_associate_device.py"
+    "tests/test_associate_device.py",
+    "tests/test_save_credentials.py"
   ],
   "keywords": [
     "openubmc",

@@ -1983,7 +1983,10 @@ class AgentGateway:
         }
         if isinstance(exc, CredentialConfigurationError):
             result["error"]["code"] = exc.code
-            result["next_guidance"] = "Review the selected record in local credential configuration; keep secret values out of chat."
+            result["next_guidance"] = (
+                "Local credentials are missing or invalid for this target; reuse configured defaults "
+                "or save user-supplied credentials locally without opening a web page unless requested."
+            )
         if isinstance(exc, AgentBudgetError):
             result.update(
                 _projection_telemetry(

@@ -6,23 +6,25 @@ process inspection, Runtime record, or diagnostic log.
 
 ## Credentials supplied for an authorized task
 
-When the user supplies an account for a clear target and purpose and asks the
-agent to use it, continue the authorized task with that account. Carry that
-authorization across turns. An absent saved record alone does not require the
-user to enter the same values again. Ask only for missing information that
-changes which account or target may be used.
+When the user supplies an account (or only a password, which inherits the configured
+local default username for that purpose) for a clear target and purpose and asks the
+agent to use it, continue the authorized task with that account without opening a web
+configuration page. Carry that authorization across turns. An absent saved record alone
+does not require the user to enter the same values again. Ask only for missing
+information that changes which account or target may be used.
 
 Reuse the Runtime resolver when the account is already configured. Otherwise,
 handle the supplied values locally on the execution host, in memory or through
-a private input stream to the authentication adapter. If the input is in a
+a private input stream (such as `save_credentials.py --from-stdin`) to the local
+store or authentication adapter. If the input is in a
 retained conversation, a local helper may read only the specifically identified
 user message in the current or user-selected conversation. Keep message IDs and
 target metadata in tool arguments; keep credential values out of tool arguments,
 command text, process arguments, receipts, logs, and output. Do not search other
 conversations for passwords, print raw messages, or copy a value into a heredoc.
 If that private local input is unavailable, explain the specific limitation and
-offer the local page or hidden input instead of claiming that authentication
-requires manual entry.
+offer hidden input or the local page only when needed instead of claiming that
+authentication requires a browser popup.
 
 Use the account only for the authorized purpose, target, and transport. OS
 credentials remain separate from BMC credentials. Saving follows an explicit
