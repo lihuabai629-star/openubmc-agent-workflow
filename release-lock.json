@@ -1,17 +1,17 @@
 {
   "schema": "openubmc-agent-workflow.release-lock.v1",
   "lock_version": 1,
-  "release_version": "2.2.17",
-  "source_commit": "0ed3421d82b7181aafce0496a703db6220312140",
+  "release_version": "2.2.18",
+  "source_commit": "1dfbae310f62efceaea14d7fbb8f22dabd73f00e",
   "source_commit_policy": "lock-finalization-parent-v1",
-  "workflow_digest": "sha256:7c5879a774f6aa9ad2b7333f14273ba2170955600a4aa201403ec0079f9520e4",
+  "workflow_digest": "sha256:d89177b1c166938335c867556989a4cbee0cd320084cb6fd5b1c99a1915e798c",
   "skills": [
     {
       "name": "openubmc-environment-setup",
       "path": "openubmc-environment-setup",
-      "version": "2.6.2",
+      "version": "2.6.3",
       "manifest_version": 1,
-      "digest": "sha256:03436f490cb04f12b854abd2edf23e1e58af77ecde376c6c4c998887f1694027"
+      "digest": "sha256:58f1c9cb897a02f02a5a6e974338c3f2860a0821f4f50067aea4900f85b6175b"
     },
     {
       "name": "openubmc-debug",
@@ -100,7 +100,7 @@
   ],
   "runtime": {
     "api_version": "openubmc.target-runtime.v1",
-    "content_digest": "sha256:9add9cecbf09cddd8538b3ebe25457fc11791945663a7637f92ab759b590fe0a"
+    "content_digest": "sha256:0e84ea094cd91b0baa80ef5e59fecd2bd523f875d4656d72379c7a61c69789ca"
   },
   "schemas": {
     "workflow_schema": "openubmc-agent-workflow.v1",
@@ -212,6 +212,6 @@
       "openubmc-log-bundle-analyzer"
     ]
   },
-  "source_tree_digest": "sha256:39fc98c9056c590f593649739e94c36861f0cf0a05350e297ad42aa3f87f30e9",
-  "lock_digest": "sha256:9a2845a6c7c20b9c2cf3e03e8f04afdfd8c6e54f2cf6048865e956b1c06e80f5"
+  "source_tree_digest": "sha256:44465cacdbc649e8aa9372f59a8431ea00c61d90854d8e6766f328f17337e983",
+  "lock_digest": "sha256:0ec89b1a17acb424843a1ed88efec979bbb5fac0eb635e4b94e60f7dc113e6ff"
 }
